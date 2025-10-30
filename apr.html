@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+
+<head>
+
+  <meta charset="UTF-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Webアプリ開発テンプレート</title>
+
+  <style>
+
+    body {
+
+      font-family: "Segoe UI", sans-serif;
+
+      background: #f5f7fa;
+
+      color: #333;
+
+      padding: 20px;
+
+      max-width: 600px;
+
+      margin: auto;
+
+    }
+
+ 
+
+    h1 { color: #007bff; }
+
+    section { background: #fff; border-radius: 8px; padding: 15px; margin-top: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+
+    button {
+
+      background: #007bff;
+
+      color: #fff;
+
+      border: none;
+
+      padding: 8px 12px;
+
+      border-radius: 5px;
+
+      cursor: pointer;
+
+    }
+
+    button:hover { background: #0056b3; }
+
+    input {
+
+      padding: 8px;
+
+      border-radius: 5px;
+
+      border: 1px solid #ccc;
+
+      width: calc(100% - 20px);
+
+      margin-top: 5px;
+
+    }
+
+    pre {
+
+      background: #f1f1f1;
+
+      padding: 10px;
+
+      border-radius: 5px;
+
+      overflow-x: auto;
+
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <h1>🚀 Webアプリ開発テンプレート</h1>
+
+  <p>基本的なDOM操作・データ処理・API通信・ローカル保存の例をまとめました。</p>
+
+ 
+
+  <!-- 入力フォーム -->
+
+  <section>
+
+    <h2>1️⃣ 入力フォーム + DOM操作</h2>
+
+    <input type="text" id="nameInput" placeholder="あなたの名前を入力" />
+
+    <button id="greetBtn">挨拶する</button>
+
+    <p id="greetMsg"></p>
+
+  </section>
+
+ 
+
+  <!-- データ操作 -->
+
+  <section>
+
+    <h2>2️⃣ 配列・オブジェクト操作</h2>
+
+    <pre id="dataOutput"></pre>
+
+  </section>
+
+ 
+
+  <!-- ローカルストレージ -->
+
+  <section>
+
+    <h2>3️⃣ ローカルストレージ（保存 & 読み込み）</h2>
+
+    <button id="saveBtn">保存する</button>
+
+    <button id="loadBtn">読み込む</button>
+
+    <p id="storageMsg"></p>
+
+  </section>
+
+ 
+
+  <!-- API通信 -->
+
+  <section>
+
+    <h2>4️⃣ API通信（天気データ取得）</h2>
+
+    <input type="text" id="cityInput" placeholder="都市名を入力 (例: Tokyo)" />
+
+    <button id="weatherBtn">天気を取得</button>
+
+    <div id="weatherResult"></div>
+
+  </section>
+
+ 
+
+  <!-- タイマー -->
+
+  <section>
+
+    <h2>5️⃣ タイマー処理（setInterval）</h2>
+
+    <button id="startTimer">スタート</button>
+
+    <button id="stopTimer">ストップ</button>
+
+    <p id="timerDisplay">カウント: 0</p>
+
+  </section>
+
+ 
+
+  <script>
+
+    /* 1️⃣ 入力フォーム + DOM操作 */
+
+    document.getElementById("greetBtn").addEventListener("click", () => {
+
+      const name = document.getElementById("nameInput").value.trim();
+
+      const msg = document.getElementById("greetMsg");
+
+      msg.textContent = name ? `こんにちは、${name}さん！` : "名前を入力してください。";
+
+    });
+
+ 
+
+    /* 2️⃣ 配列・オブジェクト操作 */
+
+    const users = [
+
+      { id: 1, name: "太郎", age: 20 },
+
+      { id: 2, name: "花子", age: 25 },
+
+      { id: 3, name: "次郎", age: 18 },
+
+    ];
+
+    const adults = users.filter(u => u.age >= 20);
+
+    const names = users.map(u => u.name);
+
+    document.getElementById("dataOutput").textContent =
+
+      "成人: " + JSON.stringify(adults, null, 2) + "\n名前一覧: " + names.join(", ");
+
+ 
+
+    /* 3️⃣ ローカルストレージ */
+
+    const saveBtn = document.getElementById("saveBtn");
+
+    const loadBtn = document.getElementById("loadBtn");
+
+    const storageMsg = document.getElementById("storageMsg");
+
+ 
+
+    saveBtn.addEventListener("click", () => {
+
+      localStorage.setItem("username", document.getElementById("nameInput").value);
+
+      storageMsg.textContent = "保存しました ✅";
+
+    });
+
+ 
+
+    loadBtn.addEventListener("click", () => {
+
+      const saved = localStorage.getItem("username");
+
+      storageMsg.textContent = saved ? `保存された名前: ${saved}` : "データがありません。";
+
+    });
+
+ 
+
+    /* 4️⃣ API通信（OpenWeatherMap） */
+
+    document.getElementById("weatherBtn").addEventListener("click", async () => {
+
+      const city = document.getElementById("cityInput").value.trim();
+
+      const result = document.getElementById("weatherResult");
+
+      result.textContent = "取得中…";
+
+      const apiKey = "YOUR_API_KEY_HERE"; // ← 自分のAPIキーに変更！
+
+ 
+
+      try {
+
+        const res = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric&lang=ja`);
+
+        if (!res.ok) throw new Error("通信エラー");
+
+        const data = await res.json();
+
+        result.innerHTML = `
+
+          <p><strong>${data.name}</strong></p>
+
+          <p>天気: ${data.weather[0].description}</p>
+
+          <p>気温: ${data.main.temp}℃</p>
+
+        `;
+
+      } catch (err) {
+
+        result.textContent = "天気情報を取得できませんでした。";
+
+      }
+
+    });
+
+ 
+
+    /* 5️⃣ タイマー処理 */
+
+    let count = 0;
+
+    let timer = null;
+
+    const display = document.getElementById("timerDisplay");
+
+ 
+
+    document.getElementById("startTimer").addEventListener("click", () => {
+
+      if (timer) return; // 二重起動防止
+
+      timer = setInterval(() => {
+
+        count++;
+
+        display.textContent = `カウント: ${count}`;
+
+      }, 1000);
+
+    });
+
+ 
+
+    document.getElementById("stopTimer").addEventListener("click", () => {
+
+      clearInterval(timer);
+
+      timer = null;
+
+    });
+
+  </script>
+
+</body>
+
+</html>
